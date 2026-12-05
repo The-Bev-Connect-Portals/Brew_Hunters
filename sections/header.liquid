@@ -47,7 +47,7 @@
   <div class="hdr__search" id="hdr-search" hidden>
     <div class="wrap">
       <form action="{{ routes.search_url }}" method="get" role="search" class="hdr__search-form"
-            data-predictive-url="{{ routes.predictive_search_url }}">
+            data-predictive-url="{{ routes.predictive_search_url }}" data-results="hdr-search-results">
         <label class="visually-hidden" for="hdr-search-input">{{ 'general.search.placeholder' | t }}</label>
         <input id="hdr-search-input" type="search" name="q" autocomplete="off"
                placeholder="{{ 'general.search.placeholder' | t }}"

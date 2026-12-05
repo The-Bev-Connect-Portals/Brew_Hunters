@@ -32,16 +32,64 @@
     });
   }
 
-  /* ---------------- header search + predictive results ---------------- */
+  /* ---------------- predictive search (header + hero) ---------------- */
+  // Wires any search form with data-predictive-url to live product suggestions.
+  // Results go into the element named by the form's data-results (an id).
+  var bindPredictive = function (form) {
+    var input = form.querySelector('input[name="q"]');
+    var out = document.getElementById(form.getAttribute('data-results'));
+    var suggestUrl = form.getAttribute('data-predictive-url');
+    if (!input || !out || !suggestUrl) return;
+    var timer = null, seq = 0;
+
+    var render = function (q, products) {
+      if (!q) { out.innerHTML = ''; return; }
+      var all = form.getAttribute('action') + '?type=product&options%5Bprefix%5D=last&q=' + encodeURIComponent(q);
+      if (!products.length) {
+        out.innerHTML = '<p class="hdr__sr-empty">' + escapeHtml(out.getAttribute('data-empty') || 'No matches yet. Press Enter to search everything.') + '</p>';
+        return;
+      }
+      out.innerHTML = '<ul class="hdr__sr">' + products.map(function (p) {
+        var img = p.featured_image && p.featured_image.url ? p.featured_image.url : p.image;
+        if (img) img += (img.indexOf('?') > -1 ? '&' : '?') + 'width=120';
+        return '<li><a href="' + escapeHtml(p.url) + '">' +
+          (img ? '<img src="' + escapeHtml(img) + '" alt="" width="52" height="52" loading="lazy">' : '') +
+          '<span><span class="hdr__sr-title">' + escapeHtml(p.title) + '</span>' +
+          '<span class="hdr__sr-meta">' + escapeHtml(p.vendor || '') + (p.price ? ' · $' + escapeHtml(p.price) : '') + '</span></span>' +
+          '</a></li>';
+      }).join('') + '</ul><a class="hdr__sr-all" href="' + escapeHtml(all) + '">' +
+        escapeHtml((out.getAttribute('data-all') || 'See all results for %%').replace('%%', q)) + ' &rarr;</a>';
+    };
+
+    input.addEventListener('input', function () {
+      var q = input.value.trim();
+      clearTimeout(timer);
+      if (q.length < 2) { render('', []); return; }
+      timer = setTimeout(function () {
+        var mine = ++seq;
+        fetch(suggestUrl + '.json?q=' + encodeURIComponent(q) +
+              '&resources%5Btype%5D=product&resources%5Blimit%5D=6&resources%5Boptions%5D%5Bunavailable_products%5D=last',
+              { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (mine !== seq) return;
+            var res = d && d.resources && d.resources.results && d.resources.results.products;
+            render(q, res || []);
+          })
+          .catch(function () { /* fall back to plain form submit */ });
+      }, 180);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && out.innerHTML) { e.stopPropagation(); out.innerHTML = ''; }
+    });
+  };
+  document.querySelectorAll('form[data-predictive-url]').forEach(bindPredictive);
+
+  /* header search panel toggle */
   var findBtn = document.querySelector('[data-search-toggle]');
   var findPanel = document.getElementById('hdr-search');
   if (findBtn && findPanel) {
-    var findForm = findPanel.querySelector('form');
     var findInput = findPanel.querySelector('input[name="q"]');
-    var findOut = findPanel.querySelector('[data-search-results]');
-    var suggestUrl = findForm.getAttribute('data-predictive-url');
-    var findTimer = null, findSeq = 0;
-
     var setFind = function (open) {
       if (open) { findPanel.removeAttribute('hidden'); } else { findPanel.setAttribute('hidden', ''); }
       findBtn.setAttribute('aria-expanded', String(open));
@@ -57,44 +105,6 @@
       if (e.key === '/' && findPanel.hasAttribute('hidden') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
         e.preventDefault(); setFind(true);
       }
-    });
-
-    var render = function (q, products) {
-      if (!q) { findOut.innerHTML = ''; return; }
-      var all = findForm.getAttribute('action') + '?type=product&options%5Bprefix%5D=last&q=' + encodeURIComponent(q);
-      if (!products.length) {
-        findOut.innerHTML = '<p class="hdr__sr-empty">' + escapeHtml(findOut.getAttribute('data-empty') || 'No matches yet. Press Enter to search everything.') + '</p>';
-        return;
-      }
-      findOut.innerHTML = '<ul class="hdr__sr">' + products.map(function (p) {
-        var img = p.featured_image && p.featured_image.url ? p.featured_image.url : p.image;
-        if (img) img += (img.indexOf('?') > -1 ? '&' : '?') + 'width=120';
-        return '<li><a href="' + escapeHtml(p.url) + '">' +
-          (img ? '<img src="' + escapeHtml(img) + '" alt="" width="52" height="52" loading="lazy">' : '') +
-          '<span><span class="hdr__sr-title">' + escapeHtml(p.title) + '</span>' +
-          '<span class="hdr__sr-meta">' + escapeHtml(p.vendor || '') + (p.price ? ' · $' + escapeHtml(p.price) : '') + '</span></span>' +
-          '</a></li>';
-      }).join('') + '</ul><a class="hdr__sr-all" href="' + escapeHtml(all) + '">' +
-        escapeHtml((findOut.getAttribute('data-all') || 'See all results for %%').replace('%%', q)) + ' &rarr;</a>';
-    };
-
-    findInput.addEventListener('input', function () {
-      var q = findInput.value.trim();
-      clearTimeout(findTimer);
-      if (q.length < 2) { render('', []); return; }
-      findTimer = setTimeout(function () {
-        var seq = ++findSeq;
-        fetch(suggestUrl + '.json?q=' + encodeURIComponent(q) +
-              '&resources%5Btype%5D=product&resources%5Blimit%5D=6&resources%5Boptions%5D%5Bunavailable_products%5D=last',
-              { headers: { Accept: 'application/json' } })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (d) {
-            if (seq !== findSeq) return;
-            var res = d && d.resources && d.resources.results && d.resources.results.products;
-            render(q, res || []);
-          })
-          .catch(function () { /* fall back to plain form submit */ });
-      }, 180);
     });
   }
 
