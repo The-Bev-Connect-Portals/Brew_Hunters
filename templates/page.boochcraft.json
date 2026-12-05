@@ -1,0 +1,80 @@
+{
+  "sections": {
+    "hero": {
+      "type": "split-hero",
+      "settings": {
+        "color_scheme": "surf",
+        "eyebrow": "Organic Hard Kombucha · Chula Vista, CA",
+        "line_1": "Fresh-pressed",
+        "line_2": "hard",
+        "line_3": "kombucha",
+        "subheading": "Boochcraft brews organic hard kombucha from fruit and herbs they juice in-house. Live cultures, real ingredients, 7% ABV on the core lineup.",
+        "fallback_asset": "boochcraft-hero.webp",
+        "fallback_alt": "Boochcraft Grapefruit Hibiscus hard kombucha 6-pack",
+        "cta_label": "Shop Boochcraft",
+        "cta_url": "shopify://collections/boochcraft",
+        "cta2_label": "All hard kombucha",
+        "cta2_url": "shopify://collections/hard-kombucha",
+        "ship_note": "Shipped to your door · 21+ signature",
+        "sticker_text": "Organic · Live Cultures ·"
+      }
+    },
+    "wave_1": {
+      "type": "wave-divider",
+      "settings": { "shape": "a", "color_back": "surf", "color_mid": "gold", "color_front": "fog" }
+    },
+    "props": {
+      "type": "value-props",
+      "settings": { "color_scheme": "fog", "flush_top": true },
+      "blocks": {
+        "cold": {
+          "type": "prop",
+          "settings": {
+            "icon": "cold",
+            "title": "Keep it cold",
+            "text": "Boochcraft is unpasteurized with live cultures. Put it in the fridge as soon as it arrives."
+          }
+        },
+        "juiced": {
+          "type": "prop",
+          "settings": {
+            "icon": "brewery",
+            "title": "Juiced in-house",
+            "text": "Organic fruit and fresh herbs, pressed at the Boochcraft brewery in Chula Vista. Nothing artificial."
+          }
+        },
+        "ventura": {
+          "type": "prop",
+          "settings": {
+            "icon": "box",
+            "title": "Packed in Ventura, CA",
+            "text": "Every order is packed by our team in Ventura and ships Monday through Wednesday."
+          }
+        },
+        "signature": {
+          "type": "prop",
+          "settings": {
+            "icon": "shield",
+            "title": "21+ signature at delivery",
+            "text": "An adult 21 or older with valid ID must sign for every order."
+          }
+        }
+      },
+      "block_order": ["cold", "juiced", "ventura", "signature"]
+    },
+    "lineup": {
+      "type": "featured-products",
+      "settings": {
+        "color_scheme": "paper",
+        "anchor": "lineup",
+        "collection": "boochcraft",
+        "limit": 8,
+        "eyebrow": "The lineup",
+        "heading": "Shop Boochcraft",
+        "intro": "Grapefruit Hibiscus, Ginger Lime, the Fan Favorites Variety Pack and the seasonal Pear Lime Thyme. Prices are per pack; shipping is calculated at checkout.",
+        "view_all": true
+      }
+    }
+  },
+  "order": ["hero", "wave_1", "props", "lineup"]
+}
