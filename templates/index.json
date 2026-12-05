@@ -4,6 +4,8 @@
       "type": "split-hero",
       "settings": {
         "color_scheme": "gold",
+        "show_search": true,
+        "search_placeholder": "Search beers, breweries & styles",
         "eyebrow": "Curated Craft · Ventura, CA",
         "line_1": "Hunt down",
         "line_2": "the good",
