@@ -6,8 +6,11 @@
     },
     "search": {
       "heading": "Search",
-      "placeholder": "Search beer",
+      "placeholder": "Search beer, breweries, styles",
       "submit": "Search",
+      "close": "Close search",
+      "view_all": "See all results for \u201c{{ terms }}\u201d",
+      "suggest_empty": "No matches yet. Press Enter to search everything.",
       "results_with_count": {
         "one": "{{ count }} result",
         "other": "{{ count }} results"

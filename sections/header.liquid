@@ -31,12 +31,35 @@
     </nav>
 
     <div class="hdr__right">
+      <a class="hdr__find" href="{{ routes.search_url }}" data-search-toggle aria-controls="hdr-search" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span class="hdr__find-label">{{ 'general.search.heading' | t }}</span>
+      </a>
       <button class="hdr__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-drawer">
         {{ 'accessibility.menu' | t }}
       </button>
       <a class="bag" href="{{ routes.cart_url }}">
         Cart · <span data-cart-count>{{ cart.item_count }}</span>
       </a>
+    </div>
+  </div>
+
+  <div class="hdr__search" id="hdr-search" hidden>
+    <div class="wrap">
+      <form action="{{ routes.search_url }}" method="get" role="search" class="hdr__search-form"
+            data-predictive-url="{{ routes.predictive_search_url }}">
+        <label class="visually-hidden" for="hdr-search-input">{{ 'general.search.placeholder' | t }}</label>
+        <input id="hdr-search-input" type="search" name="q" autocomplete="off"
+               placeholder="{{ 'general.search.placeholder' | t }}"
+               aria-controls="hdr-search-results" aria-autocomplete="list">
+        <input type="hidden" name="type" value="product">
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit">{{ 'general.search.submit' | t }}</button>
+        <button type="button" class="hdr__search-close" data-search-close aria-label="{{ 'general.search.close' | t }}">&times;</button>
+      </form>
+      <div class="hdr__search-results" id="hdr-search-results" data-search-results aria-live="polite"
+           data-empty="{{ 'general.search.suggest_empty' | t | escape }}"
+           data-all="{{ 'general.search.view_all' | t: terms: '%%' | escape }}"></div>
     </div>
   </div>
 
